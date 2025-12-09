@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+
+  transaction-service:
+    build:
+      context: .              # Folder where Dockerfile exists
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mongo
+    environment:
+      SPRING_APPLICATION_NAME: transaction-service
+      SERVER_PORT: 8082
+
+      # MongoDB connection inside Docker network
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/transactions_db
+
+      # ❗ Disable Eureka inside Docker (important)
+      EUREKA_CLIENT_ENABLED: "false"
+
+    networks:
+      - transaction-net
+
+
+  mongo:
+    image: mongo:6.0
+    container_name: transaction-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: transactions_db
+    networks:
+      - transaction-net
+
+
+networks:
+  transaction-net:
+    driver: bridge

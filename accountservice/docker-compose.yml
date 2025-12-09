@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+
+  account-service:
+    build:
+      context: .       # Folder where Dockerfile is located
+      dockerfile: Dockerfile
+    container_name: account-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongo
+    environment:
+      SPRING_APPLICATION_NAME: account-service
+      SERVER_PORT: 8081
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/accounts_db
+    networks:
+      - account-net
+
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    networks:
+      - account-net
+    environment:
+      MONGO_INITDB_DATABASE: accounts_db
+
+networks:
+  account-net:
+    driver: bridge
